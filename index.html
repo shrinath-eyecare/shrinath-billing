@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shri Nath Eye Care - Smart Billing System</title>
+    <style>
+        :root {
+            --primary-color: #b31919;
+            --text-dark: #000000;
+            --bg-light: #f4f6f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Left Panel - Selection & Dynamic Management Area */
+        .medicine-panel {
+            width: 42%;
+            background: white;
+            border-right: 2px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+            font-weight: bold;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 5px;
+        }
+
+        /* Direct Add Custom Medicine Form Block */
+        .add-custom-block {
+            background: #fff5f5;
+            border: 1px dashed var(--primary-color);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .add-custom-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        .custom-form-row {
+            display: flex;
+            gap: 6px;
+        }
+        .custom-input {
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 13px;
+            outline: none;
+        }
+        .custom-input:focus { border-color: var(--primary-color); }
+        .btn-add-item {
+            background-color: #2b6cb0;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-add-item:hover { background-color: #2b4c7e; }
+
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .med-section { margin-bottom: 20px; }
+
+        .section-heading {
+            font-size: 1rem;
+            background: #e2e8f0;
+            padding: 6px 10px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .med-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 8px;
+        }
+
+        .med-item {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .med-item:hover {
+            background: #ebf8ff;
+            border-color: #3182ce;
+            transform: translateY(-1px);
+        }
+
+        .med-name { font-size: 13px; font-weight: 600; color: #1e293b; display: block; }
+        .med-price { font-size: 12px; color: #b31919; font-weight: bold; }
+
+        /* Right Panel - Slip Preview Area */
+        .invoice-panel {
+            width: 58%;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .action-buttons {
+            width: 100%;
+            max-width: 650px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.8; }
+
+        .btn-print { background-color: #2b6cb0; color: white; }
+        .btn-clear { background-color: #e53e3e; color: white; }
+        .btn-save { background-color: #38a169; color: white; }
+        .btn-history { background-color: #4a5568; color: white; }
+
+        /* Receipt Copy Styling */
+        .receipt-container {
+            width: 100%;
+            max-width: 650px;
+            background: white;
+            border: 2px solid #000;
+            padding: 0;
+            color: #000;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .receipt-header-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #000;
+            padding: 5px 0;
+            letter-spacing: 1px;
+        }
+
+        .hospital-identity-block { display: flex; border-bottom: 2px solid #000; }
+
+        .hospital-info-left {
+            width: 75%;
+            padding: 8px;
+            border-right: 2px solid #000;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .eye-logo-placeholder { float: left; margin-right: 8px; margin-top: 5px; }
+
+        .hospital-name-large {
+            font-size: 14px;
+            font-weight: bold;
+            color: #000;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .hospital-meta-right { width: 25%; display: flex; flex-direction: column; }
+        .meta-row { padding: 6px; font-size: 12px; height: 50%; display: flex; align-items: center; }
+        .meta-row:first-child { border-bottom: 2px solid #000; }
+        
+        .meta-input { 
+            width: 100%; 
+            border: none; 
+            outline: none; 
+            font-size: 13px; 
+            font-weight: bold; 
+            background: transparent; 
+            color: #000;
+            border-bottom: 1px dotted transparent;
+        }
+        .meta-input:focus {
+            border-bottom: 1px dotted #000;
+        }
+
+        /* Patient Form Block */
+        .patient-info-block { padding: 8px; border-bottom: 2px solid #000; font-size: 13px; }
+        .info-row { display: flex; margin-bottom: 6px; align-items: center; }
+        .info-row:last-child { margin-bottom: 0; }
+        .info-cell { display: flex; align-items: center; }
+        .info-label { font-weight: normal; white-space: nowrap; }
+        .info-input {
+            border: none; border-bottom: 1px dotted #000; padding: 2px 5px;
+            font-size: 13px; background: transparent; outline: none; width: 100%;
+        }
+
+        /* Billing Table Grid */
+        .billing-grid-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .billing-grid-table th, .billing-grid-table td {
+            border-bottom: 1px solid #000; border-right: 2px solid #000; padding: 5px; text-align: left;
+        }
+        .billing-grid-table th:last-child, .billing-grid-table td:last-child { border-right: none; }
+        .billing-grid-table th { background-color: #fff; font-weight: bold; text-align: center; border-bottom: 2px solid #000; }
+        .col-sr { width: 6%; text-align: center; }
+        .col-desc { width: 64%; }
+        .col-qty { width: 12%; text-align: center; }
+        .col-amt { width: 18%; text-align: right; }
+        .billing-grid-table tbody tr { height: 24px; }
+        .qty-editable {
+            width: 100%; border: none; background: transparent; text-align: center;
+            font-size: 13px; outline: none; font-weight: bold;
+        }
+
+        /* Summary Fields */
+        .summary-block { border-top: 1px solid #000; padding: 8px; font-size: 13px; font-weight: bold; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 4px; align-items: center; }
+        .discount-field { width: 60px; padding: 2px; border: 1px solid #000; text-align: center; font-weight: bold; font-size: 13px; }
+
+        /* Integrated Blue Stamp Footer Layout - Directly over Authorised Signatory */
+        .receipt-footer-container {
+            margin-top: 10px;
+            padding: 8px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .sign-block-right {
+            text-align: right;
+            font-size: 12px;
+            width: 260px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        
+        .footer-hospital-name { 
+            font-weight: bold; 
+            margin-bottom: 8px; 
+            font-size: 11px;
+        }
+
+        /* Stamp Container with exact handwritten text structure + exact overlapping custom digital signature code */
+        .stamp-box-graphic {
+            width: 210px;
+            border: 2px dashed #1e3a8a;
+            padding: 6px;
+            border-radius: 5px;
+            text-align: center;
+            background: #f0f4f8;
+            transform: rotate(-1deg);
+            margin-bottom: 8px;
+            box-shadow: 1px 1px 4px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        
+        .stamp-title-signature {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-style: italic;
+            color: #1e3a8a;
+            font-size: 15px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        
+        .stamp-hospital-text {
+            font-size: 10px;
+            color: #2563eb;
+            font-weight: bold;
+            line-height: 1.3;
+            text-transform: capitalize;
+        }
+
+        /* Exact digital render vector of provided signature file perfectly overlaid over Manager stamp context */
+        .digital-signature-overlay {
+            position: absolute;
+            top: -5px;
+            left: 20px;
+            width: 160px;
+            height: 55px;
+            pointer-events: none;
+            opacity: 0.88;
+        }
+
+        /* Print Media Queries */
+        @media print {
+            body { background: white; }
+            .medicine-panel, .action-buttons, .modal-overlay, .add-custom-block { display: none !important; }
+            .invoice-panel { width: 100%; padding: 0; }
+            .receipt-container { border: 2px solid #000; box-shadow: none; }
+            .info-input, .meta-input { border-bottom: none; }
+            .discount-field { border: none; }
+            .stamp-box-graphic { background: transparent !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="medicine-panel">
+        <div class="panel-title">Hospital Stock Inventory</div>
+        
+        <div class="add-custom-block">
+            <div class="add-custom-title">➕ Add New Drop / Medicine</div>
+            <div class="custom-form-row">
+                <input type="text" id="customName" class="custom-input" style="flex: 2;" placeholder="Medicine Name...">
+                <input type="number" id="customPrice" class="custom-input" style="flex: 1;" placeholder="MRP (₹)...">
+                <button class="btn-add-item" onclick="addNewMedicineToStock()">Add</button>
+            </div>
+        </div>
+
+        <input type="text" id="searchBar" class="search-box" placeholder="Search eye drops or medicines..." onkeyup="filterMedicines()">
+        
+        <div class="med-section">
+            <div class="section-heading">Eye Drops & Supportive Medicines</div>
+            <div class="med-grid" id="eyeDropsGrid"></div>
+        </div>
+    </div>
+
+    <div class="invoice-panel">
+        <div class="action-buttons">
+            <button class="btn btn-clear" onclick="clearInvoice()">Clear Form</button>
+            <button class="btn btn-history" onclick="toggleHistoryModal(true)">📋 View History</button>
+            <button class="btn btn-save" onclick="saveInvoiceData()">💾 Save Data</button>
+            <button class="btn btn-print" onclick="window.print()">🖨️ Print Receipt</button>
+        </div>
+
+        <div class="receipt-container" id="receipt">
+            <div class="receipt-header-title">Receipt</div>
+            
+            <div class="hospital-identity-block">
+                <div class="hospital-info-left">
+                    <svg class="eye-logo-placeholder" width="45" height="30" viewBox="0 0 100 60">
+                        <path d="M10,30 Q50,0 90,30 Q50,60 10,30 Z" fill="none" stroke="#0056b3" stroke-width="4"/>
+                        <circle cx="50" cy="30" r="16" fill="#0056b3" />
+                        <circle cx="50" cy="30" r="8" fill="#000" />
+                        <circle cx="45" cy="25" r="3" fill="#fff" />
+                    </svg>
+                    <span class="hospital-name-large">SHRI NATH EYE CARE AND PHACO CENTER</span>
+                    Near Rani Petrol Pump, Dhammaur Road, Amethi (U.P.) Pin - 227405<br>
+                    <strong>Reg. No.:</strong> RMEE2227105 &nbsp;&nbsp; <strong>Mo. No.</strong> 9161605588, 8004980980<br>
+                    <strong>GSTIN:</strong> 09BZJPK0467J1Z0 &nbsp;&nbsp; <strong>State:</strong> Uttar Pradesh, Code - 09
+                </div>
+                <div class="hospital-meta-right">
+                    <div class="meta-row" style="white-space: nowrap;">Inv No: &nbsp;<input type="text" id="invNo" class="meta-input" placeholder="Type here..."></div>
+                    <div class="meta-row" style="white-space: nowrap;">Date: &nbsp;<input type="text" id="currentDate" class="meta-input"></div>
+                </div>
+            </div>
+
+            <div class="patient-info-block">
+                <div class="info-row">
+                    <div class="info-cell" style="width: 55%;"><span class="info-label">Patient's Name:</span><input type="text" id="pName" class="info-input"></div>
+                    <div class="info-cell" style="width: 20%; padding-left: 10px;"><span class="info-label">Age:</span><input type="text" id="pAge" class="info-input"></div>
+                    <div class="info-cell" style="width: 25%; padding-left: 10px;"><span class="info-label">Sex:</span><input type="text" id="pSex" class="info-input"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-cell" style="width: 100%;"><span class="info-label">Address:</span><input type="text" id="pAddress" class="info-input"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-cell" style="width: 100%;"><span class="info-label">M0. No.:</span><input type="text" id="pMobile" class="info-input"></div>
+                </div>
+            </div>
+
+            <table class="billing-grid-table">
+                <thead>
+                    <tr>
+                        <th class="col-sr">Sr.</th>
+                        <th class="col-desc">Descriptions</th>
+                        <th class="col-qty">Quantity</th>
+                        <th class="col-amt">Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="invoiceRows"></tbody>
+            </table>
+
+            <div class="summary-block">
+                <div class="summary-row"><span>GROSS TOTAL:</span><span id="grossTotalValue">0.00</span></div>
+                <div class="summary-row"><span>DISCOUNT (%):</span><span><input type="number" id="discountInput" class="discount-field" value="0" min="0" max="100" oninput="updateInvoiceView()"> %</span></div>
+                <div class="summary-row"><span>ROUND OFF:</span><span id="roundOffValue">0.00</span></div>
+                <div class="summary-row" style="font-size: 14px; color: var(--primary-color);"><span>TOTAL PAYMENT:</span><span id="totalPaymentValue">0.00</span></div>
+            </div>
+
+            <div class="receipt-footer-container">
+                <div class="sign-block-right">
+                    <div class="footer-hospital-name">For - SHRINATH EYE CARE AND PHACO CENTER</div>
+                    
+                    <div class="stamp-box-graphic">
+                        <svg class="digital-signature-overlay" viewBox="0 0 200 80">
+                            <path d="M 15,45 C 20,25 35,5 55,20 C 65,28 45,65 38,72 C 35,75 36,60 44,52 C 55,42 62,55 70,58 C 76,60 81,50 86,48 C 95,44 100,56 108,52 C 114,49 119,45 125,48 C 135,52 142,42 160,40 C 175,38 195,36 210,35" fill="none" stroke="#2e3192" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M 40,55 L 52,65 M 48,50 L 58,60" fill="none" stroke="#2e3192" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+
+                        <span class="stamp-title-signature">Manager</span>
+                        <div class="stamp-hospital-text">
+                            Shri Nath Eye Care And Phaco Center<br>
+                            Near Rani Petrol Pump<br>
+                            Dhammaur Road, Amethi<br>
+                            Mob. No.: 9161605588
+                        </div>
+                    </div>
+                    
+                    <div style="font-weight: bold; font-size: 13px;">Authorised Signatory</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="color: var(--primary-color);">Patient Database History</h2>
+                <button class="modal-close" onclick="toggleHistoryModal(false)">&times;</button>
+            </div>
+            <input type="text" id="historySearch" class="search-box" placeholder="Search history by Patient Name..." onkeyup="filterHistory()">
+            
+            <div class="history-table-container">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Inv No.</th>
+                            <th>Patient Name</th>
+                            <th>Mobile</th>
+                            <th>Billed Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyRows"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Core dataset from provided handwritten images logs list
+        const defaultMedicinesList = [
+            { name: "Opeemax-D", price: 120 }, { name: "Quadquin-D", price: 200 }, { name: "Moxiflox DX", price: 110 },
+            { name: "Vigoquin DX", price: 200 }, { name: "Mogem D", price: 110 }, { name: "Grimomax DX", price: 140 },
+            { name: "Blutears Ultra", price: 290 }, { name: "Teargel", price: 159 }, { name: "Moistane", price: 530 },
+            { name: "Omnilube DS", price: 165 }, { name: "RFTDS", price: 180 }, { name: "Contrilube", price: 173 },
+            { name: "G D Fresh", price: 150 }, { name: "Aquasurge max", price: 177 }, { name: "Retentio", price: 263 },
+            { name: "Tearon SH", price: 216 }, { name: "Optive", price: 131 }, { name: "Zinifresh", price: 127 },
+            { name: "Carboxy DS", price: 155 }, { name: "Aquablu", price: 150 }, { name: "Tarsyn", price: 133 },
+            { name: "Lube Free Ultra", price: 245 }, { name: "Ecolube Ultra", price: 300 }, { name: "Tearmoist", price: 249 },
+            { name: "Polyselim", price: 270 }, { name: "Pohya", price: 400 }, { name: "Oculact", price: 320 },
+            { name: "Eyecort H", price: 103 }, { name: "Tizita", price: 360 }, { name: "Trehaplus Ultra", price: 290 },
+            { name: "Burneyst", price: 281 }, { name: "Hyalonate", price: 340 }, { name: "Tusia drop", price: 160 },
+            { name: "Omnilube HA", price: 280 }, { name: "Corwel", price: 390 }, { name: "Trehablu", price: 350 },
+            { name: "Aquafresh Gel", price: 160 }, { name: "Tearonplus", price: 137 }, { name: "Teargelplus", price: 131 },
+            { name: "Tearynultra", price: 296 }, { name: "Freshwell", price: 205 }, { name: "Hyblink", price: 330 },
+            { name: "XLHA", price: 200 }, { name: "T-Lol", price: 70 }, { name: "Henafen G", price: 120 },
+            { name: "Blugat FM", price: 112 }, { name: "Synobrim T", price: 120 }, { name: "Tiny Tears", price: 351 },
+            { name: "Mvfx", price: 100 }, { name: "Tobocil", price: 100 }, { name: "Tobax", price: 110 },
+            { name: "Simplour", price: 96 }, { name: "Ocucort-H", price: 100 }, { name: "Nebraon", price: 70 },
+            { name: "Loengcl", price: 110 }, { name: "Ocutim", price: 69 }, { name: "Enpato 0.7%", price: 283 },
+            { name: "Voritf", price: 434 }, { name: "Blutobomax", price: 159 }, { name: "Gimomox", price: 124 },
+            { name: "Occimox", price: 127 }, { name: "Vigoquin", price: 178 }, { name: "Moxiflore", price: 93 },
+            { name: "Blugat", price: 130 }, { name: "Moxidrop", price: 162 }, { name: "Blunep", price: 195 },
+            { name: "Amfisol", price: 285 }, { name: "Oxiflam", price: 225 }, { name: "Nepafancs", price: 220 },
+            { name: "Nepaflere", price: 160 }, { name: "Monplinak", price: 396 }, { name: "Mepa-CS", price: 220 },
+            { name: "Nepatop", price: 120 }, { name: "Nepa once", price: 355 }, { name: "Veunac", price: 175 },
+            { name: "Opmeax KT", price: 126 }, { name: "Butimeax KT", price: 145 }, { name: "Vigoquin KT", price: 168 },
+            { name: "Quadquin KT", price: 180 }, { name: "Moxiflore KT", price: 120 }, { name: "Mogean KT", price: 150 },
+            { name: "Moxiflox KT", price: 112 }, { name: "Moxklick KT", price: 120 }, { name: "Moxidrep KT", price: 169 },
+            { name: "Mflozen KT", price: 144 }, { name: "Zenat", price: 120 }, { name: "Z Brom", price: 140 },
+            { name: "BRF", price: 170 }, { name: "B-Mac", price: 99 }, { name: "Refresh liquigel", price: 145 },
+            { name: "Prostacle", price: 61 }, { name: "Nebraon-61", price: 61 }, { name: "Nebraon F", price: 115 },
+            { name: "Tobrut PL", price: 135 }, { name: "Tobasyn", price: 95 }, { name: "Oloflare KT", price: 170 },
+            { name: "Histapat", price: 140 }, { name: "Optec KT", price: 130 }, { name: "Paton KT", price: 140 },
+            { name: "Histaket", price: 120 }, { name: "Coolplus", price: 112 }, { name: "Opocool plus", price: 120 },
+            { name: "Allerdew", price: 120 }, { name: "Cibron F", price: 158 }, { name: "Oculact-356", price: 356 },
+            { name: "Caroleid", price: 338 }, { name: "Ultra Gel", price: 157 }, { name: "Just Tear liquigel", price: 152 },
+            { name: "Moxisurge LP", price: 186 }, { name: "Quadquin LP", price: 210 }, { name: "Moxiselan LP", price: 180 },
+            { name: "Bony LP", price: 209 }, { name: "Grimomax LP", price: 159 }, { name: "Lorinot HS", price: 169 },
+            { name: "Mogeon LP", price: 150 }, { name: "Zymer", price: 123 }, { name: "Zylopred", price: 312 },
+            { name: "Zymoxid", price: 255 }, { name: "4 Quin Ointment", price: 137 }, { name: "Vitreon Powder", price: 229 }
+        ];
+
+        let selectedItems = [];
+        const maxRows = 12;
+
+        window.onload = function() {
+            renderStockSelectionGrids();
+            clearInvoice();
+        };
+
+        function getCompleteMedicineStock() {
+            const customItems = JSON.parse(localStorage.getItem('customMedicineStockData')) || [];
+            return [...defaultMedicinesList, ...customItems];
+        }
+
+        function renderStockSelectionGrids() {
+            const dropContainer = document.getElementById('eyeDropsGrid');
+            const fullStock = getCompleteMedicineStock();
+            fullStock.sort((a, b) => a.name.localeCompare(b.name));
+            
+            dropContainer.innerHTML = fullStock.map(item => `
+                <button class="med-item" onclick="addItemToInvoice('${item.name}', ${item.price})">
+                    <span class="med-name">${item.name}</span>
+                    <span class="med-price">₹${item.price}</span>
+                </button>
+            `).join('');
+        }
+
+        function addNewMedicineToStock() {
+            const nameInput = document.getElementById('customName');
+            const priceInput = document.getElementById('customPrice');
+            const name = nameInput.value.trim();
+            const price = parseFloat(priceInput.value);
+
+            if (!name || isNaN(price) || price <= 0) {
+                alert("Please type a valid Medicine Name and MRP!");
+                return;
+            }
+
+            const currentFullStock = getCompleteMedicineStock();
+            if (currentFullStock.some(item => item.name.toLowerCase() === name.toLowerCase())) {
+                alert("This medicine name already exists in inventory!");
+                return;
+            }
+
+            let customItems = JSON.parse(localStorage.getItem('customMedicineStockData')) || [];
+            customItems.push({ name: name, price: price });
+            localStorage.setItem('customMedicineStockData', JSON.stringify(customItems));
+
+            renderStockSelectionGrids();
+            nameInput.value = '';
+            priceInput.value = '';
+        }
+
+        function generateNextInvoiceNumber() {
+            const history = JSON.parse(localStorage.getItem('smartEyeCareData')) || [];
+            if(history.length === 0) return "1001";
+            let maxInv = 1000;
+            history.forEach(rec => {
+                let currentNum = parseInt(rec.invNo);
+                if(!isNaN(currentNum) && currentNum > maxInv) maxInv = currentNum;
+            });
+            return (maxInv + 1).toString();
+        }
+
+        function addItemToInvoice(name, price) {
+            const existingItem = selectedItems.find(item => item.name === name);
+            if (existingItem) { existingItem.qty += 1; } 
+            else {
+                if (selectedItems.length >= maxRows) { alert("Maximum limit of 12 rows reached!"); return; }
+                selectedItems.push({ name: name, price: price, qty: 1 });
+            }
+            updateInvoiceView();
+        }
+
+        function updateItemQuantity(index, val) {
+            const qty = parseInt(val) || 0;
+            if (qty <= 0) { selectedItems.splice(index, 1); } else { selectedItems[index].qty = qty; }
+            updateInvoiceView();
+        }
+
+        function updateInvoiceView() {
+            const tbody = document.getElementById('invoiceRows');
+            tbody.innerHTML = '';
+            let grossTotal = 0;
+
+            for (let i = 0; i < maxRows; i++) {
+                if (i < selectedItems.length) {
+                    const item = selectedItems[i];
+                    const itemTotal = item.price * item.qty;
+                    grossTotal += itemTotal;
+                    tbody.innerHTML += `<tr><td class="col-sr">${i + 1}</td><td class="col-desc">${item.name}</td><td class="col-qty"><input type="number" class="qty-editable" value="${item.qty}" min="0" onchange="updateItemQuantity(${i}, this.value)"></td><td class="col-amt">${itemTotal.toFixed(2)}</td></tr>`;
+                } else {
+                    tbody.innerHTML += `<tr><td class="col-sr">${i + 1}</td><td class="col-desc"></td><td class="col-qty"></td><td class="col-amt"></td></tr>`;
+                }
+            }
+
+            const discountPct = parseFloat(document.getElementById('discountInput').value) || 0;
+            const discountAmount = grossTotal * (discountPct / 100);
+            const netTotal = grossTotal - discountAmount;
+            const finalTotal = Math.round(netTotal);
+            const roundOff = finalTotal - netTotal;
+
+            document.getElementById('grossTotalValue').innerText = grossTotal.toFixed(2);
+            document.getElementById('roundOffValue').innerText = (roundOff >= 0 ? "+" : "") + roundOff.toFixed(2);
+            document.getElementById('totalPaymentValue').innerText = finalTotal.toFixed(2);
+        }
+
+        function filterMedicines() {
+            const query = document.getElementById('searchBar').value.toLowerCase();
+            document.querySelectorAll('.med-item').forEach(item => {
+                const text = item.querySelector('.med-name').innerText.toLowerCase();
+                item.style.display = text.includes(query) ? "block" : "none";
+            });
+        }
+
+        function clearInvoice() {
+            selectedItems = [];
+            document.getElementById('discountInput').value = "0";
+            updateInvoiceView();
+            document.querySelectorAll('.patient-info-block input').forEach(input => input.value = '');
+            document.getElementById('invNo').value = generateNextInvoiceNumber();
+            const today = new Date();
+            document.getElementById('currentDate').value = today.getDate() + '/' + (today.getMonth()+1) + '/' + today.getFullYear();
+        }
+
+        function saveInvoiceData() {
+            const pName = document.getElementById('pName').value.trim();
+            const currentInvoiceNum = document.getElementById('invNo').value.trim();
+
+            if (!pName || !currentInvoiceNum) {
+                alert("Please enter Patient's Name and Invoice Number before saving!");
+                return;
+            }
+
+            const record = {
+                date: document.getElementById('currentDate').value,
+                invNo: currentInvoiceNum,
+                name: pName,
+                age: document.getElementById('pAge').value,
+                sex: document.getElementById('pSex').value,
+                address: document.getElementById('pAddress').value,
+                mobile: document.getElementById('pMobile').value,
+                discount: document.getElementById('discountInput').value,
+                rawItems: JSON.stringify(selectedItems),
+                total: document.getElementById('totalPaymentValue').innerText
+            };
+
+            let history = JSON.parse(localStorage.getItem('smartEyeCareData')) || [];
+            const existingIdx = history.findIndex(rec => rec.invNo === currentInvoiceNum);
+            if(existingIdx > -1) { history[existingIdx] = record; } else { history.unshift(record); }
+            
+            localStorage.setItem('smartEyeCareData', JSON.stringify(history));
+            alert("✅ Patient Record Saved Successfully under Invoice No: " + currentInvoiceNum);
+            clearInvoice();
+        }
+
+        function toggleHistoryModal(show) {
+            const modal = document.getElementById('historyModal');
+            if(show) { modal.style.display = 'flex'; loadHistoryTable(); } else { modal.style.display = 'none'; }
+        }
+
+        function loadHistoryTable() {
+            const history = JSON.parse(localStorage.getItem('smartEyeCareData')) || [];
+            const tbody = document.getElementById('historyRows');
+            if(history.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No records found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = history.map((rec, idx) => `
+                <tr>
+                    <td>${rec.date}</td>
+                    <td><strong>${rec.invNo || '-'}</strong></td>
+                    <td><strong>${rec.name}</strong></td>
+                    <td>${rec.mobile || '-'}</td>
+                    <td style="color:green; font-weight:bold;">₹${rec.total}</td>
+                    <td>
+                        <button class="btn btn-print" style="padding:4px 10px; font-size:12px; margin-right:4px;" onclick="loadOldInvoice(${idx})">Load</button>
+                        <button class="btn btn-clear" style="padding:4px 10px; font-size:12px; background-color:#d32f2f;" onclick="deleteInvoiceRecord(${idx})">🗑️ Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteInvoiceRecord(index) {
+            let history = JSON.parse(localStorage.getItem('smartEyeCareData')) || [];
+            if (confirm(`Are you sure you want to delete Invoice No: ${history[index].invNo} permanently?`)) {
+                history.splice(index, 1);
+                localStorage.setItem('smartEyeCareData', JSON.stringify(history));
+                loadHistoryTable();
+            }
+        }
+
+        function filterHistory() {
+            const query = document.getElementById('historySearch').value.toLowerCase();
+            document.querySelectorAll('#historyRows tr').forEach(row => {
+                if(row.children.length > 1) {
+                    const name = row.children[2].innerText.toLowerCase();
+                    row.style.display = name.includes(query) ? "" : "none";
+                }
+            });
+        }
+
+        function loadOldInvoice(index) {
+            const history = JSON.parse(localStorage.getItem('smartEyeCareData')) || [];
+            const rec = history[index];
+            if(!rec) return;
+
+            document.getElementById('currentDate').value = rec.date;
+            document.getElementById('invNo').value = rec.invNo;
+            document.getElementById('pName').value = rec.name;
+            document.getElementById('pAge').value = rec.age;
+            document.getElementById('pSex').value = rec.sex;
+            document.getElementById('pAddress').value = rec.address;
+            document.getElementById('pMobile').value = rec.mobile;
+            document.getElementById('discountInput').value = rec.discount || 0;
+
+            selectedItems = JSON.parse(rec.rawItems || '[]');
+            updateInvoiceView();
+            toggleHistoryModal(false);
+        }
+    </script>
+</body>
+</html>
